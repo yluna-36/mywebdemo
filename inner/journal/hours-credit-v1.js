@@ -1,5 +1,21 @@
 import {workDate, lotEstimate, rowKey, nextRunDay} from "./hours-expiry-credit-v1.js";
 
+export const OVERTIME_RULE = "每天 11:30–12:30、17:30–18:00 不计加班。先扣与休息时段重叠的分钟，再向下取整到半小时；不足半小时舍去。";
+
+export function calculateOvertime(start, end) {
+  const toMinute = (value) => {
+    if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
+    const [h, m] = value.split(":").map(Number);
+    return h * 60 + m;
+  };
+  const startMin = toMinute(start), endMin = toMinute(end);
+  if (!(endMin > startMin)) return null;
+  const breaks = [[690, 750], [1050, 1080]];
+  const excluded = breaks.reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, endMin) - Math.max(a, startMin)), 0);
+  const net = endMin - startMin - excluded;
+  return {excluded, net, minutes: Math.floor(net / 30) * 30};
+}
+
 const KIND_LABELS = Object.freeze({
   opening: "期初",
   overtime: "加班",
@@ -302,6 +318,19 @@ export function mountHours(root, rows, onSave) {
   hoursInput.setAttribute("aria-describedby", hoursHint.id);
   hoursField.append(hoursLabel, hoursInput, hoursHint);
 
+  const timeField = element("fieldset", "hours-fieldset");
+  timeField.append(element("legend", "hours-legend", "按起止时间算加班（选填）"));
+  const startTime = document.createElement("input"), endTime = document.createElement("input");
+  for (const [label, input] of [["开始", startTime], ["结束", endTime]]) {
+    const wrapper = element("label", "hours-field", label);
+    input.type = "time";
+    wrapper.append(input);
+    timeField.append(wrapper);
+  }
+  const timeResult = element("p", "hours-hint");
+  timeResult.setAttribute("aria-live", "polite");
+  timeField.append(element("p", "hours-hint", OVERTIME_RULE), timeResult);
+
   const plannedField = element("fieldset", "hours-fieldset");
   const plannedLegend = element("legend", "hours-legend", "计划或已发生");
   const actualChoice = element("label", "hours-radio-label");
@@ -372,6 +401,7 @@ export function mountHours(root, rows, onSave) {
     formSuccess,
     dateField,
     kindField,
+    timeField,
     hoursField,
     plannedField,
     claimField,
@@ -578,6 +608,14 @@ export function mountHours(root, rows, onSave) {
   }
 
   function refreshControls() {
+    const showTime = mode === "add" && kindSelect.value === "overtime";
+    const useTime = showTime && (startTime.value || endTime.value);
+    const result = useTime && calculateOvertime(startTime.value, endTime.value);
+    timeField.hidden = !showTime;
+    startTime.disabled = endTime.disabled = saving || !showTime;
+    hoursInput.disabled = saving || Boolean(useTime);
+    hoursHint.textContent = showTime ? "手填请填扣休后的净小时；不足半小时舍去。" : "按分钟折算保存";
+    timeResult.textContent = result ? `扣休 ${result.excluded} 分钟，计加班 ${result.minutes ? formatDuration(result.minutes) : "0 分钟"}。` : useTime ? "请填同一天的开始和结束时间，结束须晚于开始。" : "";
     estimateField.hidden = !canEstimateLegacy();
     estimateInput.disabled = saving || estimateField.hidden;
     creditField.hidden = expiryField.hidden = kindSelect.value !== "overtime";
@@ -640,6 +678,7 @@ export function mountHours(root, rows, onSave) {
     dateInput.value = currentDate();
     kindSelect.value = "overtime";
     hoursInput.value = "";
+    startTime.value = endTime.value = "";
     actualRadio.checked = true;
     plannedRadio.checked = false;
     claimSelect.value = "未标注";
@@ -730,19 +769,23 @@ export function mountHours(root, rows, onSave) {
     if (!CLAIM_VALUES.includes(claim) || (claim==="已由明细替代" && kind!=="opening")) {
       return { error: "请选择有效的申报状态。" };
     }
-    if (!hoursText) {
-      return { error: "请输入工时小时数。" };
+    const newOvertime = mode === "add" && kind === "overtime";
+    const useTime = newOvertime && (startTime.value || endTime.value);
+    const calculated = useTime && calculateOvertime(startTime.value, endTime.value);
+    let minutes;
+    if (useTime) {
+      if (!calculated) return {error:"请填写同一天的完整起止时间。"};
+      minutes = calculated.minutes;
+    } else {
+      const hours = Number(hoursText);
+      if (!hoursText || !Number.isFinite(hours) || hours <= 0) return {error:"请输入大于 0 的小时数。"};
+      minutes = newOvertime ? Math.floor(hours * 2) * 30 : Math.round(hours * 60);
     }
-
-    const hours = Number(hoursText);
-    if (!Number.isFinite(hours) || hours <= 0) {
-      return { error: "请输入大于 0 的小时数。" };
-    }
-
-    const minutes = Math.round(hours * 60);
     if (!Number.isSafeInteger(minutes) || minutes <= 0) {
-      return { error: "小时数过小，至少需要 1 分钟。" };
+      return {error:newOvertime ? "净加班不足半小时，不计工时。" : "小时数过小，至少需要 1 分钟。"};
     }
+    const timingNote = calculated ? `${startTime.value}–${endTime.value}；扣休 ${calculated.excluded} 分钟` : "";
+    const note = [timingNote, noteInput.value.trim()].filter(Boolean).join("。");
 
     return {
       draft: {
@@ -751,7 +794,7 @@ export function mountHours(root, rows, onSave) {
         minutes,
         planned: plannedRadio.checked,
         claim,
-        note: noteInput.value,
+        note: calculated ? note : noteInput.value,
         creditedOn,
         expiresOn,
         legacyCreditEstimate,
@@ -881,7 +924,7 @@ export function mountHours(root, rows, onSave) {
     dateInput.required = kindSelect.value !== "opening";
   });
 
-  for (const input of [dateInput, creditInput, claimSelect, actualRadio, plannedRadio]) input.addEventListener("change", refreshControls);
+  for (const input of [dateInput, creditInput, claimSelect, actualRadio, plannedRadio, startTime, endTime]) input.addEventListener("change", refreshControls);
   form.addEventListener("submit", handleSubmit);
 
   cancelButton.addEventListener("click", () => {
