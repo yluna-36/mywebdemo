@@ -49,8 +49,8 @@ export function mountHub(root){
   const link=root.querySelector("[data-hours-open]");
   const pair=globalThis.crypto?.randomUUID?.();
   const bc=getChannel(pair);
-  if (bc) link.href="/inner/journal/?view=hours#hubPreview="+pair;
-  const visible=()=>!root.closest("#app-view")?.hidden;
+  if (bc) link.hash="hubPreview="+pair;
+  const visible=()=>root.open!==false && !root.closest("#app-view")?.hidden;
   let nonce=null, timer, interval, expires, last=null, lastRequest=0;
   function paint(text, meta){
     amount.textContent=text;
@@ -108,6 +108,7 @@ export function mountHub(root){
   const observer=new MutationObserver(()=>{if(visible())request(true);else reset();});
   const app=root.closest("#app-view");
   if(app)observer.observe(app,{attributes:true,attributeFilter:["hidden"]});
+  observer.observe(root,{attributes:true,attributeFilter:["open"]});
   window.addEventListener("pagehide",reset);
   window.addEventListener("pageshow",focus);
   window.addEventListener("focus",focus);
@@ -119,6 +120,6 @@ export function mountHub(root){
 
 
 if(typeof document!=="undefined"){
-  const card=document.getElementById("hours-expiry-overview");
-  if(card) mountHub(card);
+  const historyPanel=document.querySelector("#hours-expiry-overview [data-hours-history]");
+  if(historyPanel) mountHub(historyPanel);
 }
