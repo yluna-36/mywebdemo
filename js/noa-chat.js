@@ -161,39 +161,45 @@
     } finally { busy = false; input.readOnly = false; updateButton(); }
   }
   // Keep empty until a visitor-capable backend passes end-to-end acceptance.
-  const INTRO_API = '';
-  async function introTransport(path, payload, session) {
+  const INTRO_API = API + '/v1/intro';
+  async function introTransport(path, payload, session, retried = false) {
     if (!INTRO_API || !['/guest/start','/guest/chat','/guest/withdraw'].includes(path)) throw new Error('intro_unavailable');
     const headers = { 'Content-Type': 'application/json' };
-    if (session) headers.Authorization = 'Bearer ' + session;
+    if(path==='/guest/start'){
+      if(!token){token=(await request('/v1/session',{})).token;try{localStorage.setItem(TOKEN_KEY,token);}catch{}}
+      headers.Authorization='Bearer '+token;
+    }else if(session)headers.Authorization='Bearer '+session;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(), 60000);
     try {
       const result = await fetch(INTRO_API + path, {
         method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
         redirect: 'error', referrerPolicy: 'no-referrer', headers,
         body: JSON.stringify(payload), signal: controller.signal
       });
-      if (!result.ok) throw new Error('intro_failed');
       const data = await result.json();
+      if(!result.ok){
+        if(path==='/guest/start'&&result.status===401&&data.code==='invalid_session'&&!retried){token='';try{localStorage.removeItem(TOKEN_KEY);}catch{}return introTransport(path,payload,session,true);}
+        throw Object.assign(new Error('intro_failed'),{status:result.status,code:data.code});
+      }
       if (path === '/guest/withdraw' && data.withdrawn !== true) throw new Error('withdraw_unconfirmed');
       return data;
     } finally { clearTimeout(timer); }
   }
-  function mountNoaInlineIntro(panel, transport, ready) {
+  function mountNoaInlineIntro(panel, transport, ready = true) {
     const switcher=document.createElement('div');
     switcher.style.cssText='padding:.35rem 1rem;flex-shrink:0';
     const toggle=document.createElement('button');
     toggle.type='button';toggle.className='noa-chat-clear noa-intro-toggle';
-    toggle.setAttribute('aria-pressed','false');toggle.style.minHeight='44px';toggle.textContent='切换到「恋爱先聊聊」';
+    toggle.setAttribute('aria-pressed','false');toggle.style.cssText='min-height:44px;width:100%;font-weight:600';toggle.textContent='切换到「恋爱先聊聊」';
     switcher.append(toggle);panel.querySelector('header').after(switcher);
     const normal=[...panel.querySelectorAll('.noa-chat-log,.noa-chat-topics,.noa-chat-status,.noa-chat-form,.noa-chat-extras')];
     const view=document.createElement('section');
     view.className='noa-inline-intro';view.hidden=true;
     view.style.cssText='padding:.5rem 1rem;overflow:auto;min-height:0;flex:1';
     view.innerHTML=`<h3>诺亚 · 恋爱先聊聊</h3>
-      <p>我是 AI 助手，不是站长本人。我只会根据站长允许分享的介绍回答。你可以随时跳过或退出。开始后，消息会交给模型生成回复；未经你同意，不会把对话发给站长。</p>
-      <form data-guest-start><label>邀请码 <input name="code" type="password" required autocomplete="off" maxlength="100"></label>
+      <p>我是 AI 助手，不是站长本人。我只会根据站长允许分享的介绍回答。你可以随时跳过或退出。开始后，消息会交给模型生成回复；聊天正文只留在当前浏览器，服务端仅记录会话和请求的哈希及状态，用于到期、撤回和防重复扣费；未经你同意，不会把对话发给站长。</p>
+      <p>无需邀请码。聊天每天共享 1 美元模型额度（北京时间），到额即停。</p><form data-guest-start>
       <label><input name="adult" type="checkbox" required> 我已满 18 岁</label>
       <label><input name="consent" type="checkbox" required> 我了解这是 AI，同意开始聊天</label>
       <button type="submit">开始和诺亚聊</button></form>
@@ -204,7 +210,7 @@
     panel.append(view);
     const start=view.querySelector('[data-guest-start]'),chat=view.querySelector('[data-guest-chat]');
     const quit=view.querySelector('[data-guest-exit]'),log=view.querySelector('[data-guest-log]'),status=view.querySelector('[data-guest-status]');
-    let session='',busy=false;
+    let session='',busy=false,pending=null,introHistory=[];
     const say=t=>{status.textContent=t;};
     function append(who,value){const p=document.createElement('p');p.textContent=who+'：'+value;log.append(p);}
     const render=()=>{start.hidden=!!session;chat.hidden=!session;quit.hidden=!session;};
@@ -221,30 +227,33 @@
     };
     start.onsubmit=async e=>{
       e.preventDefault();if(busy||session)return;
-      if(!start.elements.adult.checked||!start.elements.consent.checked||!start.elements.code.value.trim()){say('请先输入邀请码，并确认同意。');return;}
+      if(!ready||!start.elements.adult.checked||!start.elements.consent.checked){say('请先确认年龄和聊天同意。');return;}
       setBusy(true);
-      try{const r=await transport('/guest/start',{code:start.elements.code.value.trim(),adult:true,agreedToChat:true});if(!r?.session)throw Error();
-        session=r.session;start.reset();log.replaceChildren();append('诺亚','你好。你想先了解站长，还是先说说你想怎样认识一个人？');say('');render();}
-      catch{say('暂时无法开始。请检查邀请码，或稍后再试。');}
+      try{const r=await transport('/guest/start',{adult:true,agreedToChat:true});if(!r?.session)throw Error();
+        session=r.session;pending=null;introHistory=[];start.reset();log.replaceChildren();append('诺亚','你好。你想先了解站长，还是先说说你想怎样认识一个人？');say('');render();}
+      catch{say('暂时无法开始聊天，请稍后再试。');}
       finally{setBusy(false);}
     };
     chat.onsubmit=async e=>{
       e.preventDefault();const msg=chat.elements.message.value.trim();if(busy||!session||!msg)return;
-      setBusy(true);
-      try{const r=await transport('/guest/chat',{message:msg},session);if(!r?.reply)throw Error();append('你',msg);append('诺亚',r.reply);chat.reset();say('');}
-      catch{say('这条消息没能送达。可以稍后重试。');}
-      finally{setBusy(false);}
+      if(!pending||pending.message!==msg)pending={message:msg,requestId:crypto.randomUUID(),history:introHistory.map(v=>({...v}))};
+      const attempt=pending;
+      setBusy(true);chat.elements.message.readOnly=true;
+      try{const r=await transport('/guest/chat',attempt,session);
+        if(r?.duplicate){
+          say(r.status==='pending'?'这条消息仍在处理；重试不会重复调用模型。':r.status==='completed'?'这条消息已处理，不会再次扣费。回复未送达时请换一条消息。':r.status==='not_sent'?'这条消息没有调用模型，请稍后发送新消息。':'这条消息结果暂未确认；不会重复调用模型。');
+          return;
+        }
+        if(!r?.reply)throw Error();append('你',msg);append('诺亚',r.reply);introHistory.push({role:'user',content:shorten(msg,700)},{role:'assistant',content:shorten(r.reply,700)});introHistory=introHistory.slice(-4);pending=null;chat.reset();say('');}
+      catch(err){if(err?.status===401){session='';pending=null;introHistory=[];render();say('这轮会话已结束或过期，请重新开始。');return;}say(err?.status===429?'今天的额度已用完或发送过快，请稍后再试。':'暂未收到回复。重试同一条消息不会重复调用模型。');}
+      finally{setBusy(false);chat.elements.message.readOnly=false;}
     };
     quit.onclick=async()=>{if(busy||!session)return;setBusy(true);
-      try{await transport('/guest/withdraw',{},session);session='';log.replaceChildren();chat.reset();render();say('已结束并撤回本轮对话。');}
+      try{await transport('/guest/withdraw',{},session);session='';pending=null;introHistory=[];log.replaceChildren();chat.reset();render();say('已结束并撤回本轮对话。');}
       catch{say('还没收到撤回确认，请再试一次。');}finally{setBusy(false);}
     };
-    if (!ready) {
-      start.hidden=true;
-      start.remove();
-      say('这个模式还没接通访客服务，当前不会发送任何内容。');
-    } else render();
-    return {view,toggle};
+    if(!ready){start.hidden=true;start.remove();say('这个模式还没接通访客服务，当前不会发送任何内容。');}
+    else render();return {view,toggle};
   }
   function make() {
     panel = document.createElement('section'); panel.className = 'noa-chat'; panel.hidden = true;

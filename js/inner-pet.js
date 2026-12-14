@@ -320,7 +320,7 @@
           let script = document.getElementById('noa-chat-script');
           if (!script) {
             script = document.createElement('script'); script.id = 'noa-chat-script';
-            script.src = '/js/noa-chat.js?v=20261211-sites-entry';
+            script.src = '/js/noa-chat.js?v=20261214-inline-guest';
             script.onload = () => window.__noaChat?.open(menuButton);
             script.onerror = () => { script.remove(); say('聊天窗口暂时没打开，请稍后再试。'); };
             document.body.appendChild(script);
