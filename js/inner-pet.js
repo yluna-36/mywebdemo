@@ -256,6 +256,7 @@
           <p>语音使用 B 站分享的第三代诺亚角色模型，由 GPT-SoVITS 合成。</p>
         </details>
         <button type="button" data-noa-action="chat">和诺亚聊聊 ✦</button>
+        <button type="button" data-noa-action="intro" style="color:#ffd6e4;background:#48395a;border-radius:10px">恋爱先聊聊 ♡</button>
         <button type="button" data-noa-action="wave">打个招呼</button>
         <button type="button" data-noa-action="jump">跳一下</button>
         <button type="button" data-noa-action="read">陪我读书</button>
@@ -314,14 +315,14 @@
       const action = event.target.closest('[data-noa-action]')?.dataset.noaAction;
       if (!action) return;
       closeMenu(false);
-      if (action === 'chat') {
-        if (window.__noaChat) window.__noaChat.open(menuButton);
+      if (action === 'chat' || action === 'intro') {
+        if (window.__noaChat) window.__noaChat.open(menuButton, action);
         else {
           let script = document.getElementById('noa-chat-script');
           if (!script) {
             script = document.createElement('script'); script.id = 'noa-chat-script';
-            script.src = '/js/noa-chat.js?v=20261214-inline-guest';
-            script.onload = () => window.__noaChat?.open(menuButton);
+            script.src = '/js/noa-chat.js?v=20261214-twilight';
+            script.onload = () => window.__noaChat?.open(menuButton, action);
             script.onerror = () => { script.remove(); say('聊天窗口暂时没打开，请稍后再试。'); };
             document.body.appendChild(script);
           }

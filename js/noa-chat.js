@@ -187,74 +187,204 @@
     } finally { clearTimeout(timer); }
   }
   function mountNoaInlineIntro(panel, transport, ready = true) {
-    const switcher=document.createElement('div');
-    switcher.style.cssText='padding:.35rem 1rem;flex-shrink:0';
-    const toggle=document.createElement('button');
-    toggle.type='button';toggle.className='noa-chat-clear noa-intro-toggle';
-    toggle.setAttribute('aria-pressed','false');toggle.style.cssText='min-height:44px;width:100%;font-weight:600';toggle.textContent='切换到「恋爱先聊聊」';
-    switcher.append(toggle);panel.querySelector('header').after(switcher);
-    const normal=[...panel.querySelectorAll('.noa-chat-log,.noa-chat-topics,.noa-chat-status,.noa-chat-form,.noa-chat-extras')];
-    const view=document.createElement('section');
-    view.className='noa-inline-intro';view.hidden=true;
-    view.style.cssText='padding:.5rem 1rem;overflow:auto;min-height:0;flex:1';
-    view.innerHTML=`<h3>诺亚 · 恋爱先聊聊</h3>
-      <p>我是 AI 助手，不是站长本人。我只会根据站长允许分享的介绍回答。你可以随时跳过或退出。开始后，消息会交给模型生成回复；聊天正文只留在当前浏览器，服务端仅记录会话和请求的哈希及状态，用于到期、撤回和防重复扣费；未经你同意，不会把对话发给站长。</p>
-      <p>无需邀请码。聊天每天共享 1 美元模型额度（北京时间），到额即停。</p><form data-guest-start>
-      <label><input name="adult" type="checkbox" required> 我已满 18 岁</label>
-      <label><input name="consent" type="checkbox" required> 我了解这是 AI，同意开始聊天</label>
-      <button type="submit">开始和诺亚聊</button></form>
-      <div role="log" aria-live="polite" data-guest-log></div>
-      <form data-guest-chat hidden><label>发给诺亚 <textarea name="message" rows="2" required maxlength="560"></textarea></label><button type="submit">发送</button></form>
-      <button type="button" data-guest-exit hidden>结束并撤回对话</button>
-      <p role="status" aria-live="polite" data-guest-status></p>`;
+    const sheet = document.createElement('link');
+    sheet.rel = 'stylesheet'; sheet.href = '/css/noa-scene.css?v=20261214-twilight';
+    document.head.append(sheet);
+    const switcher = document.createElement('div');
+    switcher.className = 'noa-switcher';
+    const toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'noa-intro-toggle';
+    toggle.setAttribute('aria-pressed','false');
+    toggle.style.cssText = 'min-height:44px;width:100%;font-weight:600';
+    toggle.textContent = '切换到「恋爱先聊聊」';
+    switcher.append(toggle); panel.querySelector('header').after(switcher);
+    const normal = [...panel.querySelectorAll('.noa-chat-log,.noa-chat-topics,.noa-chat-status,.noa-chat-form,.noa-chat-extras')];
+    const view = document.createElement('section');
+    view.className = 'noa-inline-intro'; view.hidden = true;
+    view.setAttribute('aria-label','恋爱先聊聊');
+    view.innerHTML = `
+      <div class="vn-scenery" aria-hidden="true"></div>
+      <div class="vn-title">恋爱先聊聊</div>
+      <div class="vn-portrait">
+        <button type="button" class="vn-actor" aria-label="和诺亚挥手" title="和诺亚挥手"></button>
+      </div>
+      <div class="vn-dock">
+        <div class="vn-textbox">
+          <div class="vn-speaker"><strong>诺亚</strong><span>NOA</span><i></i>
+            <button type="button" data-recall hidden>回看</button><button type="button" data-info>说明</button>
+          </div>
+          <div class="vn-line" tabindex="0" role="region" aria-label="诺亚的台词"></div>
+        </div>
+        <form data-guest-start>
+          <label><input name="adult" type="checkbox" required> 我已满 18 岁</label>
+          <label><input name="consent" type="checkbox" required> 我了解这是 AI，同意模型处理消息</label>
+          <button class="vn-primary" type="submit">开始和诺亚聊 <span aria-hidden="true">✦</span></button>
+        </form>
+        <form data-guest-chat hidden>
+          <div class="vn-options">
+            <button type="button" data-fill="我想先了解一下站长，平时喜欢做什么？">先聊聊站长</button>
+            <button type="button" data-fill="我想先聊聊自己期待的相处方式。">说说我的期待</button>
+          </div>
+          <div class="vn-compose"><textarea name="message" rows="1" aria-label="发给诺亚" placeholder="写下想说的话…" required maxlength="560"></textarea>
+            <button class="vn-primary" type="submit">发送 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2 3l20 9-20 9 4-9zM6 12h16" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg></button>
+          </div>
+        </form>
+        <p role="status" aria-live="polite" data-guest-status></p>
+        <div class="vn-foot"><small>北京时间每日共享 $1 模型额度</small>
+          <button type="button" data-guest-exit hidden>结束并撤回对话</button>
+        </div>
+      </div>
+      <section class="vn-sheet" hidden>
+        <div class="vn-speaker"><strong></strong><i></i><button type="button" data-return>返回</button></div>
+        <div data-guest-log role="log" aria-label="本轮对话" tabindex="0"></div>
+        <div data-terms tabindex="0">
+          <p>诺亚是非官方 AI 助手，只根据站长允许分享的介绍回答，不能代表站长本人。你可以跳过任何问题。</p>
+          <p>发送后，消息和最近两轮对话会交给模型生成回复。正文只留在当前浏览器，服务端仅记录会话和请求的哈希及状态，用于到期、撤回和防重复扣费。未经你同意，不会把对话发给站长。请不要填写隐私信息。</p>
+          <p>无需邀请码。模型额度每天共享 1 美元，按北京时间计算，到额即停。选择话题只会填入草稿。</p>
+          <p>会话最长 30 分钟。切回日常聊天或关闭窗口会保留当前会话。要结束本轮，请点「结束并撤回对话」。</p>
+        </div>
+      </section>`;
     panel.append(view);
-    const start=view.querySelector('[data-guest-start]'),chat=view.querySelector('[data-guest-chat]');
-    const quit=view.querySelector('[data-guest-exit]'),log=view.querySelector('[data-guest-log]'),status=view.querySelector('[data-guest-status]');
-    let session='',busy=false,pending=null,introHistory=[];
-    const say=t=>{status.textContent=t;};
-    function append(who,value){const p=document.createElement('p');p.textContent=who+'：'+value;log.append(p);}
-    const render=()=>{start.hidden=!!session;chat.hidden=!session;quit.hidden=!session;};
-    const setBusy=value=>{busy=value;for(const b of view.querySelectorAll('button'))b.disabled=value;};
-    const normalBeforeSwitch=new Map();
-    toggle.onclick=()=>{const active=view.hidden;view.hidden=!active;toggle.setAttribute('aria-pressed',String(active));toggle.textContent=active?'切回日常聊天':'切换到「恋爱先聊聊」';
-      for(const e of normal){
-        if(active){normalBeforeSwitch.set(e,{hidden:e.hidden,display:e.style.getPropertyValue('display'),priority:e.style.getPropertyPriority('display')});e.hidden=true;e.style.setProperty('display','none','important');}
-        else {const previous=normalBeforeSwitch.get(e);if(!previous)continue;e.hidden=previous.hidden;if(previous.display)e.style.setProperty('display',previous.display,previous.priority);else e.style.removeProperty('display');}
+    const $ = selector => view.querySelector(selector);
+    const start = $('[data-guest-start]'), chat = $('[data-guest-chat]'), edit = chat.elements.message;
+    const quit = $('[data-guest-exit]'), log = $('[data-guest-log]'), status = $('[data-guest-status]');
+    const dock = $('.vn-dock'), actor = $('.vn-actor'), line = $('.vn-line'), options = $('.vn-options');
+    const drawer = $('.vn-sheet'), recall = $('[data-recall]'), info = $('[data-info]'), back = $('[data-return]');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const welcome = '你好，我是诺亚，站长的 AI 助手。想认识站长的话，我们就从你感兴趣的事聊起吧。';
+    const opening = '你想先了解站长，还是先说说，你期待怎样的相处方式？';
+    let session = '', busy = false, pending = null, introHistory = [], poseTimer, typing, fullText = '', restore;
+    edit.autocomplete = 'off'; edit.setAttribute('autocapitalize','off');
+    const say = t => { status.textContent = t; };
+    function pose(name, duration = 0) {
+      clearTimeout(poseTimer); actor.dataset.pose = name;
+      if (duration) poseTimer = setTimeout(() => pose('listen'), duration);
+    }
+    actor.onclick = () => { if (!busy) pose(actor.dataset.pose === 'wave' ? 'think' : 'wave', 1700); };
+    function finish() { clearInterval(typing); line.textContent = fullText; }
+    function speak(value, animate = false) {
+      clearInterval(typing); fullText = value; line.scrollTop = 0;
+      if (!animate || motion.matches || panel.hidden || view.hidden || !drawer.hidden) return finish();
+      const chars = Array.from(value);
+      let i = 0; line.textContent = '';
+      typing = setInterval(() => {
+        i += Math.max(1, Math.ceil(chars.length / 90));
+        if (i >= chars.length) finish();
+        else line.textContent = chars.slice(0,i).join('');
+      }, 24);
+    }
+    line.onclick = finish;
+    line.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); } };
+    const append = (who,value) => {
+      const p = document.createElement('p'); p.textContent = who + '：' + value; log.append(p);
+    };
+    function showDrawer(button) {
+      finish(); restore = button;
+      const history = button === recall;
+      drawer.hidden = false; dock.hidden = true;
+      drawer.querySelector('strong').textContent = history ? '本轮对话' : '聊天说明';
+      log.hidden = !history; $('[data-terms]').hidden = history;
+      log.scrollTop = log.scrollHeight; back.focus({preventScroll:true});
+    }
+    function hideDrawer() {
+      if (drawer.hidden) return;
+      drawer.hidden = true; dock.hidden = false;
+      if (!panel.hidden && !view.hidden) restore?.focus({preventScroll:true});
+    }
+    recall.onclick = () => showDrawer(recall); info.onclick = () => showDrawer(info); back.onclick = hideDrawer;
+    view.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !drawer.hidden) { e.stopPropagation(); e.preventDefault(); hideDrawer(); }
+    });
+    function render() {
+      start.hidden = !!session || !ready; chat.hidden = quit.hidden = recall.hidden = !session;
+      options.hidden = !!introHistory.length || !!edit.value;
+      chat.querySelector('[type=submit]').disabled = busy || !edit.value.trim();
+      view.classList.toggle('vn-active',!!session);
+    }
+    function setBusy(value) {
+      busy = value; edit.readOnly = value;
+      for (const control of view.querySelectorAll('form button,form input,[data-guest-exit]')) control.disabled = value;
+      render();
+    }
+    edit.oninput = render;
+    edit.onkeydown = e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); chat.requestSubmit(); }
+    };
+    for (const b of options.children) b.onclick = () => {
+      if (busy || edit.value) return;
+      edit.value = b.dataset.fill; render(); edit.focus({preventScroll:true}); pose('wave',1200);
+    };
+    const normalBeforeSwitch = new Map();
+    toggle.onclick = () => {
+      const active = view.hidden;
+      view.hidden = !active; panel.classList.toggle('noa-in-scene',active);
+      toggle.setAttribute('aria-pressed',String(active));
+      toggle.textContent = active ? '切回日常聊天' : '切换到「恋爱先聊聊」';
+      for (const e of normal) {
+        if (active) {
+          normalBeforeSwitch.set(e,{hidden:e.hidden,display:e.style.getPropertyValue('display'),priority:e.style.getPropertyPriority('display')});
+          e.hidden = true; e.style.setProperty('display','none','important');
+        } else {
+          const previous = normalBeforeSwitch.get(e); if (!previous) continue;
+          e.hidden = previous.hidden;
+          if (previous.display) e.style.setProperty('display',previous.display,previous.priority);
+          else e.style.removeProperty('display');
+        }
       }
-      if(!active)normalBeforeSwitch.clear();
-      if(active)for(const a of panel.querySelectorAll('audio'))a.pause();
-      if (ready) render();
+      if (active) {
+        pauseAudio(); if (!busy) pose('wave',1600);
+      } else { normalBeforeSwitch.clear(); finish(); hideDrawer(); }
+      render();
     };
-    start.onsubmit=async e=>{
-      e.preventDefault();if(busy||session)return;
-      if(!ready||!start.elements.adult.checked||!start.elements.consent.checked){say('请先确认年龄和聊天同意。');return;}
-      setBusy(true);
-      try{const r=await transport('/guest/start',{adult:true,agreedToChat:true});if(!r?.session)throw Error();
-        session=r.session;pending=null;introHistory=[];start.reset();log.replaceChildren();append('诺亚','你好。你想先了解站长，还是先说说你想怎样认识一个人？');say('');render();}
-      catch{say('暂时无法开始聊天，请稍后再试。');}
-      finally{setBusy(false);}
+    start.onsubmit = async e => {
+      e.preventDefault(); if (busy || session) return;
+      if (!ready || !start.elements.adult.checked || !start.elements.consent.checked) { say('请先确认年龄和聊天同意。'); return; }
+      setBusy(true); pose('think'); say('正在准备对话…');
+      try {
+        const r = await transport('/guest/start',{adult:true,agreedToChat:true}); if (!r?.session) throw Error();
+        session = r.session; pending = null; introHistory = []; start.reset(); log.replaceChildren();
+        append('诺亚',opening); say(''); render(); pose('wave',1500); speak(opening,true);
+      } catch { pose('listen'); say('暂时无法开始聊天，请稍后再试。'); }
+      finally { setBusy(false); }
     };
-    chat.onsubmit=async e=>{
-      e.preventDefault();const msg=chat.elements.message.value.trim();if(busy||!session||!msg)return;
-      if(!pending||pending.message!==msg)pending={message:msg,requestId:crypto.randomUUID(),history:introHistory.map(v=>({...v}))};
-      const attempt=pending;
-      setBusy(true);chat.elements.message.readOnly=true;
-      try{const r=await transport('/guest/chat',attempt,session);
-        if(r?.duplicate){
-          say(r.status==='pending'?'这条消息仍在处理；重试不会重复调用模型。':r.status==='completed'?'这条消息已处理，不会再次扣费。回复未送达时请换一条消息。':r.status==='not_sent'?'这条消息没有调用模型，请稍后发送新消息。':'这条消息结果暂未确认；不会重复调用模型。');
+    function clearSession(message) {
+      hideDrawer(); session = ''; pending = null; introHistory = []; log.replaceChildren(); chat.reset();
+      start.reset(); render(); pose('listen'); speak(welcome); say(message);
+    }
+    chat.onsubmit = async e => {
+      e.preventDefault(); const msg = edit.value.trim(); if (busy || !session || !msg) return;
+      if (!pending || pending.message !== msg) pending = {message:msg,requestId:crypto.randomUUID(),history:introHistory.map(v => ({...v}))};
+      const attempt = pending;
+      setBusy(true); finish(); pose('think'); say('诺亚正在想…'); edit.blur();
+      try {
+        const r = await transport('/guest/chat',attempt,session);
+        if (r?.duplicate) {
+          say(r.status === 'pending' ? '这条消息仍在处理，重试不会重复调用模型。' : r.status === 'completed' ? '这条消息已处理，不会再次扣费。回复未送达时请换一条消息。' : r.status === 'not_sent' ? '这条消息没有调用模型，请稍后发送新消息。' : '结果暂未确认，不会重复调用模型。');
           return;
         }
-        if(!r?.reply)throw Error();append('你',msg);append('诺亚',r.reply);introHistory.push({role:'user',content:shorten(msg,700)},{role:'assistant',content:shorten(r.reply,700)});introHistory=introHistory.slice(-4);pending=null;chat.reset();say('');}
-      catch(err){if(err?.status===401){session='';pending=null;introHistory=[];render();say('这轮会话已结束或过期，请重新开始。');return;}say(err?.status===429?'今天的额度已用完或发送过快，请稍后再试。':'暂未收到回复。重试同一条消息不会重复调用模型。');}
-      finally{setBusy(false);chat.elements.message.readOnly=false;}
+        if (!r?.reply) throw Error();
+        append('你',msg); append('诺亚',r.reply);
+        introHistory.push({role:'user',content:shorten(msg,700)},{role:'assistant',content:shorten(r.reply,700)});
+        introHistory = introHistory.slice(-4); pending = null; chat.reset(); say('');
+        pose(/开心|很高兴|谢谢|哈哈|太好/.test(r.reply) ? 'wave' : 'listen',1800); speak(r.reply,true);
+        if (!drawer.hidden) log.scrollTop = log.scrollHeight;
+      } catch (err) {
+        if (err?.status === 401) { clearSession('这轮会话已结束或过期，请重新开始。'); return; }
+        say(err?.status === 429 ? '今天的额度已用完或发送过快，请稍后再试。' : '暂未收到回复。重试同一条消息不会重复调用模型。');
+      } finally { if (actor.dataset.pose === 'think') pose('listen'); setBusy(false); }
     };
-    quit.onclick=async()=>{if(busy||!session)return;setBusy(true);
-      try{await transport('/guest/withdraw',{},session);session='';pending=null;introHistory=[];log.replaceChildren();chat.reset();render();say('已结束并撤回本轮对话。');}
-      catch{say('还没收到撤回确认，请再试一次。');}finally{setBusy(false);}
+    quit.onclick = async () => {
+      if (busy || !session) return;
+      setBusy(true); say('正在撤回…');
+      try { await transport('/guest/withdraw',{},session); clearSession('已结束并撤回本轮对话。'); }
+      catch { say('还没收到撤回确认，请再试一次。'); } finally { setBusy(false); }
     };
-    if(!ready){start.hidden=true;start.remove();say('这个模式还没接通访客服务，当前不会发送任何内容。');}
-    else render();return {view,toggle};
+    speak(welcome); render();
+    if (!ready) say('这个模式还没接通访客服务，当前不会发送任何内容。');
+    return {view,toggle};
   }
+
+  let scene;
   function make() {
     panel = document.createElement('section'); panel.className = 'noa-chat'; panel.hidden = true;
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '和诺亚聊聊');
@@ -275,7 +405,7 @@
       if (!topic || busy) return;
       input.value = topic; updateButton(); input.focus({ preventScroll: true });
     });
-    mountNoaInlineIntro(panel, introTransport, Boolean(INTRO_API));
+    scene = mountNoaInlineIntro(panel, introTransport, Boolean(INTRO_API));
     input.addEventListener('input', updateButton);
     input.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.isComposing) submit(event); });
     panel.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); close(); } });
@@ -290,10 +420,11 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAudio(); });
     window.addEventListener('pagehide', pauseAudio);
   }
-  window.__noaChat = { open(trigger) {
+  window.__noaChat = { open(trigger, mode) {
     if (!document.body.classList.contains('inner-site-active')) return;
     if (!panel) make();
     returnFocus = trigger; panel.hidden = false; viewport(); updateButton();
+    if ((mode === 'intro' && scene.view.hidden) || (mode === 'chat' && !scene.view.hidden)) scene.toggle.click();
     panel.querySelector('.noa-chat-close').focus({ preventScroll: true });
   } };
 })();

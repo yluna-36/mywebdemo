@@ -1,0 +1,134 @@
+/* After school · scoped to the existing Noa dialog. */
+.noa-chat .noa-switcher { padding: 6px 14px; flex: none; }
+.noa-chat .noa-intro-toggle { background: linear-gradient(110deg,#514683,#81577e); color: white; border-radius: 12px; letter-spacing: 1px; }
+.noa-intro-toggle::before { content: '✦'; margin-right: 8px; color: #ffdebd; }
+.noa-inline-intro[hidden],.noa-inline-intro [hidden] { display: none !important; }
+.noa-chat.noa-in-scene {
+  --h: var(--noa-view-height,100dvh);
+  --scene-h: min(790px,calc(var(--h) - 52px));
+  top: calc(var(--noa-view-top,0px) + (var(--h) - var(--scene-h)) / 2);
+  left: 50%; transform: translateX(-50%); right: auto; bottom: auto;
+  width: min(900px,94vw); height: var(--scene-h); max-height: none;
+  isolation: isolate; border: 1px solid #ffe6daa1; border-radius: 24px;
+  color: #fff; background: #424368; box-shadow: 0 0 0 100vmax #141328a6,0 30px 90px #130b28a3;
+  font: 14px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  transition: none !important;
+}
+.noa-in-scene button { background: transparent; padding: 0; color: inherit; min-height: 40px; }
+.noa-in-scene .noa-chat-header { position: absolute; right: 10px; top: max(8px,env(safe-area-inset-top)); padding: 0; z-index: 3; border: 0; background: transparent; }
+.noa-in-scene .noa-chat-header > div { display: none; }
+.noa-in-scene .noa-chat-close { color: white; font-weight: 300; text-shadow: 0 1px 4px #19163180; }
+.noa-in-scene .noa-switcher { position: absolute; top: max(8px,env(safe-area-inset-top)); left: 8px; z-index: 3; padding: 0; }
+.noa-in-scene .noa-intro-toggle { font-size: 13px; letter-spacing: 0; padding: 0 8px; text-shadow: 0 1px 4px #19163180; }
+.noa-in-scene .noa-intro-toggle::before { content:'‹'; font-size: 24px; vertical-align: -2px; margin-right: 4px; color: #fff; }
+.noa-inline-intro { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; overflow: hidden; }
+.noa-inline-intro .vn-scenery { position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(#191b49c4,transparent 18%,transparent 51%,#16173699 82%,#121731f5),
+    url(/images/pets/after-school.webp) 43% 50% / cover no-repeat; }
+.vn-title { position: absolute; top: max(8px,env(safe-area-inset-top)); z-index: 1; line-height: 44px; font-size: 16px; letter-spacing: .14em; font-weight: 600; text-shadow: 0 1px 5px #171634; }
+.vn-title::before,.vn-title::after { content:'✧'; font-size: 12px; color: #ffeac3; margin: 0 10px; vertical-align: 2px; }
+.vn-portrait { position: absolute; top: max(14px,env(safe-area-inset-top)); width: 100%; bottom: 0; display: flex; justify-content: center; pointer-events: none; }
+.noa-in-scene .vn-actor { position: relative; height: min(105%,102vw * 2); aspect-ratio: 1/2; pointer-events: auto;
+  background: url(/images/pets/noa-expressions.webp) 0 0 / 300% 100% no-repeat;
+  transition: none !important; mask-image: linear-gradient(black 76%,transparent 98%); }
+.noa-in-scene .vn-actor[data-pose=wave] { background-position: 50% 0; }
+.noa-in-scene .vn-actor[data-pose=think] { background-position: 100% 0; }
+.vn-dock,.vn-sheet { position: relative; width: min(710px,calc(100% - 36px)); margin-bottom: max(12px,env(safe-area-inset-bottom)); max-height: calc(100% - 72px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.vn-dock { padding: 3px; }
+.vn-textbox,.vn-sheet { background: linear-gradient(114deg,#161933ee,#33294cd9); border: 1px solid #fff0df99; border-radius: 18px; padding: 8px 22px 16px; backdrop-filter: blur(16px); box-shadow: inset 0 0 0 3px #fff2d609; }
+.vn-speaker { display: flex; align-items: center; gap: 10px; color: #ffe0be; }
+.vn-speaker strong { font: bold 20px/1.5 "Songti SC","Noto Serif CJK SC",serif; letter-spacing: .1em; }
+.vn-speaker span { font: 12px Georgia,serif; letter-spacing: .22em; }
+.vn-speaker i { flex: 1; height: 1px; background: linear-gradient(90deg,#ffdfba9e,#ffdfba30); position: relative; }
+.vn-speaker i::before { content:''; position:absolute; top:-2px; width:5px; height:5px; background:#ffe2c7; transform:rotate(45deg); }
+.vn-speaker button { color: #eee8ff; min-width: 38px; font-size: 13px; }
+.vn-line { min-height: 3.5em; max-height: min(148px,calc(var(--h)*.2)); line-height: 1.75; font-size: 17px; letter-spacing: .035em; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; overflow-y: auto; }
+.vn-line::after { content: ' ◆'; font-size: 10px; color: #ffdbb5; vertical-align: 2px; }
+.vn-dock form { margin: 10px 0 0; }
+.vn-dock [data-guest-start] { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; padding: 8px 14px 12px; column-gap: 20px; background: #171a38eb; border-radius: 16px; }
+.vn-dock label { display: flex; align-items: center; gap: 9px; font-size: 14px; min-height: 38px; cursor: pointer; }
+.vn-dock input { width: 18px; height: 18px; accent-color: #b79aed; margin: 0; flex-shrink: 0; }
+.vn-dock .vn-primary { background: linear-gradient(105deg,#fff2db,#fbd3cf 50%,#e5d4ff); color: #382949; font-weight: 650; min-height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.vn-dock [data-guest-start] button { width: 100%; font-size: 16px; letter-spacing: .07em; margin-top: 6px; }
+.vn-dock button:disabled { cursor: default; opacity: .72; }
+.vn-options,.vn-compose,.vn-foot { display: flex; align-items: center; gap: 10px; }
+.vn-options { margin-bottom: 10px; }
+.vn-options button { flex: 1; background: #222347e8; border: 1px solid #e9dcf8a3; border-radius: 12px; min-height: 45px; letter-spacing: .04em; }
+.vn-options button::before { content:'◇'; color: #ffdfb9; margin-right: 7px; }
+.vn-compose { background: #f9f8fffa; padding: 5px; border-radius: 16px; gap: 3px; }
+.vn-compose textarea { flex: 1; min-width: 0; resize: none; color: #2f2846; background: transparent; padding: 11px; border: none; box-shadow: none; font-family: inherit; font-size: 16px; line-height: 24px; min-height: 46px; height: auto; max-height: 94px; field-sizing: content; }
+.vn-compose .vn-primary { min-width: 82px; padding: 0 12px; background: #564477; color: #fff; }
+.vn-foot { justify-content: center; margin-top: 5px; text-shadow: 0 1px 3px #161633; }
+.vn-active .vn-foot { justify-content: space-between; }
+.vn-foot small { font-size: 12px; color: #f6efff; }
+.vn-foot [data-guest-exit] { flex-shrink: 0; color: #ffdbd6; font-size: 13px; }
+.vn-dock [data-guest-status] { color: #fff3ce; padding: 5px 10px; margin: 6px 0 0; background: #181932f5; font-size: 13px; border-radius: 8px; }
+.vn-dock [data-guest-status]:empty { display: none; }
+.vn-sheet { background: #191934f7; padding: 16px 22px; }
+.vn-sheet p { font-size: 15px; line-height: 1.8; margin: 12px 0; overflow-wrap: anywhere; white-space: pre-wrap; color: #fff; }
+.vn-sheet [tabindex] { overflow: auto; max-height: calc(var(--scene-h) - 178px); overscroll-behavior: contain; }
+.vn-sheet [data-guest-log] p:nth-child(even) { color: #ffdcbc; }
+.noa-in-scene :focus-visible { outline: 2px solid #ffddb2; outline-offset: -2px; }
+.noa-in-scene textarea:focus-visible { outline-color: #77669e; border-radius: 10px; }
+@media (hover:hover) {
+  .noa-in-scene button:not(.vn-actor):enabled:hover { filter: brightness(1.15); text-decoration: underline; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .noa-in-scene .vn-actor[data-pose=wave] { animation: vn-wave .46s ease-out; }
+  .noa-in-scene .vn-actor[data-pose=think] { animation: vn-read .5s ease-out; }
+}
+@keyframes vn-wave { 0% { translate: 0 6px; } 50% { translate: 0 -5px; } 100% { translate: 0 0; } }
+@keyframes vn-read { from { translate: 0 -6px; } to { translate: 0 0; } }
+@media (max-width:700px),(max-height:610px) {
+  .noa-chat.noa-in-scene { --scene-h:var(--h); width:100%; border-radius:0; border:0; }
+  .vn-dock,.vn-sheet { width:calc(100% - 20px); margin-bottom:max(5px,env(safe-area-inset-bottom)); }
+  .vn-textbox { padding: 5px 16px 13px; }
+  .vn-line { font-size:16px; }
+  .vn-dock [data-guest-start] { flex-direction:column; align-items:stretch; }
+  .vn-dock label { font-size:13px; }
+  .vn-foot small { font-size:11px; }
+  .vn-active .vn-foot small { max-width:59%; text-wrap:balance; }
+  .vn-title::before,.vn-title::after { display:none; }
+  .vn-title { font-size:15px; letter-spacing:.05em; }
+}
+@media (max-width:360px) {
+  .vn-title { margin-left:30px; }
+  .vn-line { font-size:15px; }
+  .vn-options button { font-size:13px; }
+}
+@media (max-height:690px) {
+  .vn-portrait { height:82%; top:20px; }
+  .vn-dock label { min-height:32px; }
+  .vn-textbox { padding-top:2px; padding-bottom:8px; }
+  .vn-line { min-height:0; font-size:15px; }
+}
+@media (max-height:540px) {
+  .vn-portrait { display:none; }
+  .vn-dock { max-height:calc(100% - 58px); }
+  .vn-dock [data-guest-chat] { position:sticky; bottom:0; }
+  .vn-active .vn-options { display:none; }
+  .vn-line { max-height:64px; }
+}
+
+/* Keep the original companion mounted, with a single visible Noa in the scene. */
+body:has(.noa-in-scene:not([hidden])) .noa-pet { visibility: hidden; }
+.noa-chat.noa-in-scene .noa-chat-header { background: transparent !important; box-shadow:none; }
+.noa-chat.noa-in-scene .noa-intro-toggle,.noa-chat.noa-in-scene .noa-chat-close { background: #18163473 !important; border: 1px solid #ffffff45; border-radius: 22px; }
+.noa-in-scene .vn-actor { flex-shrink:0; }
+.noa-in-scene .vn-dock,.noa-in-scene .vn-sheet { overscroll-behavior:contain; }
+.noa-in-scene .vn-compose textarea { margin:0; }
+@media (max-width:360px) {
+  .vn-dock [data-guest-start] { padding:6px 10px 10px; }
+  .vn-dock label { font-size:12px; }
+}
+@media (max-width:700px) {
+  .vn-dock,.vn-sheet { max-height:calc(100% - 64px - env(safe-area-inset-top)); }
+}
+.noa-chat.noa-in-scene.noa-chat-compact .vn-portrait { display:none; }
+.noa-chat.noa-in-scene.noa-chat-compact .vn-line { min-height:0; max-height:65px; }
+.noa-chat.noa-in-scene.noa-chat-compact .vn-dock [data-guest-chat] { position:sticky; bottom:0; }
+.noa-chat.noa-in-scene.noa-chat-compact .vn-active .vn-options { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .noa-in-scene * { animation:none !important; transition:none !important; }
+}
+
