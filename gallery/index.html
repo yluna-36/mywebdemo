@@ -556,7 +556,32 @@
             
                 
 <link rel="stylesheet" href="/css/gallery.css">
-<div class="gallery-page" data-public-count="9" data-inner-count="0">
+<style>
+    #noa .noa-style { margin-top: 24px; }
+    #noa .noa-style + .noa-style { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--background-color-3); }
+    #noa .noa-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    #noa .noa-heading h3 { margin: 0; font-size: 1.125rem; }
+    #noa .noa-heading a { display: inline-flex; align-items: center; min-height: 40px; color: var(--primary-color); font-size: 0.9rem; text-underline-offset: 4px; }
+    #noa .noa-heading a:hover { text-decoration: underline; }
+    #noa .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    #noa .gallery-open { aspect-ratio: 8 / 9; background: white; }
+    #noa .gallery-card figcaption { justify-content: center; padding: 8px 0 0; }
+    @media (max-width: 800px) {
+        #spotify-player-container:not(.is-expanded) { left: 3px !important; }
+        #spotify-player-container #spotify-player-toggle[aria-expanded="false"] { min-width: 44px; padding: 0; }
+        #spotify-player-container #spotify-player-toggle[aria-expanded="false"] span { display: none; }
+        @supports selector(body:has(#noa)) {
+            body:not(:has(#noa:not([hidden]))) #spotify-player-container:not(.is-expanded) { left: 12px !important; }
+            body:not(:has(#noa:not([hidden]))) #spotify-player-toggle[aria-expanded="false"] { min-width: 80px; padding: 10px 14px; }
+            body:not(:has(#noa:not([hidden]))) #spotify-player-toggle[aria-expanded="false"] span { display: inline; }
+        }
+    }
+    @media (max-width: 640px) {
+        #noa .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+        #noa .noa-heading h3 { font-size: 1rem; }
+    }
+</style>
+<div class="gallery-page" data-public-count="21" data-inner-count="0">
     <div class="gallery-intro">
         <span class="gallery-eyebrow">GALLERY</span>
         <h1>相册</h1>
@@ -568,7 +593,7 @@
         
         <a href="#travel" data-pjax="false" data-category="travel" >旅行</a>
         
-        <a href="#anime" data-pjax="false" data-category="anime" hidden>二次元</a>
+        <a href="#anime" data-pjax="false" data-category="anime">二次元</a>
         
         <a href="#daily" data-pjax="false" data-category="daily" >日常</a>
         
@@ -576,6 +601,13 @@
     <div class="gallery-directory" hidden>
         <p class="gallery-directory-empty" hidden>这个分类暂时没有相册。</p>
         <ul class="gallery-album-list">
+            <li class="gallery-album-tile" data-album-link="noa" hidden>
+                <a href="#noa" data-pjax="false">
+                    <img alt="" loading="lazy" decoding="async" data-cover="/images/gallery/noa/cover.webp">
+                    <span class="gallery-album-name">诺亚桌宠</span>
+                    <span class="gallery-album-summary">二次元 · 12 张</span>
+                </a>
+            </li>
             
             <li class="gallery-album-tile " data-album-link="hefei-in-autumn" hidden>
                 <a href="#hefei-in-autumn" data-pjax="false">
@@ -611,6 +643,113 @@
     <a class="gallery-back" href="#albums" data-pjax="false" hidden>← 返回相册目录</a>
     
     
+    <section class="gallery-section" id="noa" data-album="anime" aria-labelledby="noa-title" hidden>
+        <div class="gallery-section-heading">
+            <h2 id="noa-title">诺亚桌宠</h2>
+            <span class="gallery-count">12 张</span>
+        </div>
+        <div class="noa-style">
+            <header class="noa-heading">
+                <h3>鲸鱼娘画风</h3>
+                <a href="/images/gallery/noa/whale.png" download="noa-whale.png" data-pjax="false" data-pjax-state="native" aria-label="下载鲸鱼娘画风六姿势总表，PNG，2880 × 2160">下载总表 · PNG</a>
+            </header>
+            <div class="gallery-grid">
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/whale-idle-sm.webp" data-gallery-original="/images/gallery/noa/whale-idle.webp" data-gallery-title="诺亚 · 鲸鱼娘画风 · 待机" data-gallery-description="垂着双手，白色发梢轻轻向外翘起。" aria-label="查看大图：诺亚 · 鲸鱼娘画风 · 待机" aria-haspopup="dialog">
+                        <img alt="诺亚 · 鲸鱼娘画风 · 待机" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>待机</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/whale-wave-sm.webp" data-gallery-original="/images/gallery/noa/whale-wave.webp" data-gallery-title="诺亚 · 鲸鱼娘画风 · 招手" data-gallery-description="抬起右手，笑着打个招呼。" aria-label="查看大图：诺亚 · 鲸鱼娘画风 · 招手" aria-haspopup="dialog">
+                        <img alt="诺亚 · 鲸鱼娘画风 · 招手" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>招手</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/whale-cheer-sm.webp" data-gallery-original="/images/gallery/noa/whale-cheer.webp" data-gallery-title="诺亚 · 鲸鱼娘画风 · 开心" data-gallery-description="两手举高，笑得眼睛都弯了起来。" aria-label="查看大图：诺亚 · 鲸鱼娘画风 · 开心" aria-haspopup="dialog">
+                        <img alt="诺亚 · 鲸鱼娘画风 · 开心" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>开心</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/whale-shy-sm.webp" data-gallery-original="/images/gallery/noa/whale-shy.webp" data-gallery-title="诺亚 · 鲸鱼娘画风 · 害羞" data-gallery-description="悄悄低下头，把双手拢在胸前。" aria-label="查看大图：诺亚 · 鲸鱼娘画风 · 害羞" aria-haspopup="dialog">
+                        <img alt="诺亚 · 鲸鱼娘画风 · 害羞" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>害羞</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/whale-turn-sm.webp" data-gallery-original="/images/gallery/noa/whale-turn.webp" data-gallery-title="诺亚 · 鲸鱼娘画风 · 回望" data-gallery-description="朝右转过身，又回头看了一眼。" aria-label="查看大图：诺亚 · 鲸鱼娘画风 · 回望" aria-haspopup="dialog">
+                        <img alt="诺亚 · 鲸鱼娘画风 · 回望" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>回望</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/whale-sleep-sm.webp" data-gallery-original="/images/gallery/noa/whale-sleep.webp" data-gallery-title="诺亚 · 鲸鱼娘画风 · 蜷睡" data-gallery-description="蜷起双腿，枕着小手睡在长发里。" aria-label="查看大图：诺亚 · 鲸鱼娘画风 · 蜷睡" aria-haspopup="dialog">
+                        <img alt="诺亚 · 鲸鱼娘画风 · 蜷睡" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>蜷睡</figcaption>
+                </figure>
+            </div>
+        </div>
+        <div class="noa-style">
+            <header class="noa-heading">
+                <h3>经典 Q 版</h3>
+                <a href="/images/gallery/noa/classic.png" download="noa-classic.png" data-pjax="false" data-pjax-state="native" aria-label="下载经典 Q 版六姿势总表，PNG，2160 × 2160">下载总表 · PNG</a>
+            </header>
+            <div class="gallery-grid">
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/classic-idle-sm.webp" data-gallery-original="/images/gallery/noa/classic-idle.webp" data-gallery-title="诺亚 · 经典 Q 版 · 待机" data-gallery-description="垂着双手，白色发梢轻轻向外翘起。" aria-label="查看大图：诺亚 · 经典 Q 版 · 待机" aria-haspopup="dialog">
+                        <img alt="诺亚 · 经典 Q 版 · 待机" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>待机</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/classic-wave-sm.webp" data-gallery-original="/images/gallery/noa/classic-wave.webp" data-gallery-title="诺亚 · 经典 Q 版 · 招手" data-gallery-description="抬起右手，笑着打个招呼。" aria-label="查看大图：诺亚 · 经典 Q 版 · 招手" aria-haspopup="dialog">
+                        <img alt="诺亚 · 经典 Q 版 · 招手" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>招手</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/classic-cheer-sm.webp" data-gallery-original="/images/gallery/noa/classic-cheer.webp" data-gallery-title="诺亚 · 经典 Q 版 · 开心" data-gallery-description="两手举高，笑得眼睛都弯了起来。" aria-label="查看大图：诺亚 · 经典 Q 版 · 开心" aria-haspopup="dialog">
+                        <img alt="诺亚 · 经典 Q 版 · 开心" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>开心</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/classic-shy-sm.webp" data-gallery-original="/images/gallery/noa/classic-shy.webp" data-gallery-title="诺亚 · 经典 Q 版 · 害羞" data-gallery-description="悄悄低下头，把双手拢在胸前。" aria-label="查看大图：诺亚 · 经典 Q 版 · 害羞" aria-haspopup="dialog">
+                        <img alt="诺亚 · 经典 Q 版 · 害羞" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>害羞</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/classic-turn-sm.webp" data-gallery-original="/images/gallery/noa/classic-turn.webp" data-gallery-title="诺亚 · 经典 Q 版 · 回望" data-gallery-description="朝右转过身，又回头看了一眼。" aria-label="查看大图：诺亚 · 经典 Q 版 · 回望" aria-haspopup="dialog">
+                        <img alt="诺亚 · 经典 Q 版 · 回望" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>回望</figcaption>
+                </figure>
+                <figure class="gallery-card">
+                    <button type="button" class="gallery-open" data-gallery-src="/images/gallery/noa/classic-sleep-sm.webp" data-gallery-original="/images/gallery/noa/classic-sleep.webp" data-gallery-title="诺亚 · 经典 Q 版 · 蜷睡" data-gallery-description="蜷起双腿，枕着小手睡在长发里。" aria-label="查看大图：诺亚 · 经典 Q 版 · 蜷睡" aria-haspopup="dialog">
+                        <img alt="诺亚 · 经典 Q 版 · 蜷睡" loading="lazy" decoding="async">
+                        <span class="gallery-image-error">图片暂时未加载，点开重试</span>
+                    </button>
+                    <figcaption>蜷睡</figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
     <section class="gallery-section  gallery-trip" id="hefei-in-autumn" data-album="daily" aria-labelledby="hefei-in-autumn-title">
         <div class="gallery-section-heading">
             <h2 id="hefei-in-autumn-title">合肥入秋</h2>
