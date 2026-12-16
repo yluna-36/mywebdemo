@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-24 -24 48 48'%3E%3Cg transform='rotate(-24)' fill='none' stroke='%239dcdff'%3E%3Cellipse rx='22' ry='10' stroke-width='3'/%3E%3Ccircle r='15' stroke-width='2'/%3E%3C/g%3E%3Cpath fill='%2394ceff' d='M12-24Q13-15 21-14Q13-13 12-4Q11-13 3-14Q11-15 12-24Z'/%3E%3C/svg%3E">
+<link rel="preload" href="./sky-444ZPYR3.webp" as="image" type="image/webp" crossorigin="anonymous" fetchpriority="high">
 <title>yluna · 3D 开屏实验 | 项目实验室</title>
 <style>
 :root{color-scheme:dark;--ivory:#fff9e6;--ink:#153754}
@@ -49,6 +50,12 @@ body.fallback #loading{background:linear-gradient(#10244924,#081529b3),url("./pr
 body.fallback #loading svg{display:none}
 #loading svg{width:82px;animation:pulse 1.6s infinite}
 #notice{display:none;position:absolute;top:62%;left:50%;transform:translateX(-50%);font:500 16px/1.6 system-ui;text-shadow:0 1px 6px #051c3e;width:85%;text-align:center;line-height:2}
+#progress{position:absolute;top:calc(50% + 64px);left:50%;transform:translateX(-50%);width:92%;pointer-events:auto;font:400 15px/1.9 system-ui,-apple-system,"PingFang SC",sans-serif;letter-spacing:.08em;text-align:center;color:#eaf6ff}
+#progress a,#notice a{color:inherit;text-decoration:underline;text-underline-offset:.3em}
+#notice{pointer-events:auto;top:59%;font-size:15px}
+body:not(.started) #tools,body.fallback #progress,body.fallback #hinge{display:none}
+#sky[aria-busy="true"]::after{content:"";position:absolute;inset:1px;border:2px solid transparent;border-top-color:#fff3bd;border-right-color:#fff3bd;border-radius:50%;animation:waitTurn 1s linear infinite}
+@keyframes waitTurn{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{opacity:.42}}
 @keyframes show{from{opacity:0}to{opacity:1}}
 @media(max-aspect-ratio:1/1){#buttons{bottom:max(13%,calc(28px + env(safe-area-inset-bottom)))}.action{font-size:17px;height:51px}}
@@ -102,8 +109,8 @@ body.fallback #notice{display:block}
 </button>
 <button class="tool" id="full" title="全屏" aria-label="全屏" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="off" d="M3.5 9V3.5H9m6 0h5.5V9m0 6v5.5H15m-6 0H3.5V15"/><path class="on" d="M3.5 9H9V3.5m6 0V9h5.5m0 6H15v5.5m-6 0V15H3.5"/></svg></button>
 </div>
-<div id="loading"><svg viewBox="-54 -54 108 108" stroke="#c7e5ff" fill="none"><g transform="rotate(-19)"><ellipse rx="49" ry="17" stroke-width="1.8"/><circle r="32" stroke-width=".85"/><circle cx="38" cy="-11" r="3" fill="#ebfbff"/></g><text y="11" x="-10" fill="white" stroke="none" font-family="Georgia,serif" font-size="42" font-style="italic">y</text></svg><div id="notice">当前无法显示 3D 场景。可以刷新重试，或点左上角返回实验室。</div></div>
-<noscript><style>#notice{display:block}#tools,#loading svg{display:none}</style></noscript>
+<div id="loading"><svg viewBox="-54 -54 108 108" stroke="#c7e5ff" fill="none"><g transform="rotate(-19)"><ellipse rx="49" ry="17" stroke-width="1.8"/><circle r="32" stroke-width=".85"/><circle cx="38" cy="-11" r="3" fill="#ebfbff"/></g><text y="11" x="-10" fill="white" stroke="none" font-family="Georgia,serif" font-size="42" font-style="italic">y</text></svg><div id="progress" role="status" aria-live="polite"></div><div id="notice" role="alert">当前无法显示 3D 场景。<br><a href="./">重新加载</a>，或点左上角返回实验室。</div></div>
+<noscript><style>#notice{display:block}#tools,#loading svg{display:none}#loading{background:linear-gradient(#10244924,#081529b3),url("./preview.jpg") center 38% / cover no-repeat}</style></noscript>
 <script>
 (function(){
  const lab = document.getElementById('skip');
@@ -113,14 +120,20 @@ body.fallback #notice{display:block}
  });
  window.__finishGate=function(){ location.assign('/') };
  window.__failGate=function(){
+   clearTimeout(window.__gateTimeout);
+   document.body.classList.remove('started');
    document.body.classList.add('fallback');
    const cover=document.getElementById('loading');
    cover.hidden=false;cover.style.opacity='1'
  };
  window.__gateTimeout=setTimeout(function(){
-   if(!document.body.classList.contains('started'))window.__failGate()
- },15000);
+   const progress=document.getElementById('progress');
+   progress.textContent='正在加载 3D 场景…';
+   window.__gateTimeout=setTimeout(function(){
+     progress.innerHTML='还在加载，首次打开可能需要一点时间。<br><a href="./">重新加载</a>';
+   },13500)
+ },1500);
 })();
 </script>
-<script defer src="./intro-519b171a09be.js" onerror="window.__failGate()"></script>
+<script defer src="./intro-f6896068a614.js" onerror="window.__failGate()"></script>
 </body></html>
